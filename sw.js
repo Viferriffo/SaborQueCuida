@@ -2,7 +2,7 @@
    Guarda todos los archivos de la app en el teléfono. Al abrirla se muestra la copia guardada
    (rápido y sin internet) y, si hay conexión, se descarga en segundo plano la versión nueva,
    que se verá la próxima vez que se abra. Cambia VERSION al publicar cambios grandes. */
-var VERSION = 'sqc-v1';
+var VERSION = 'sqc-v2';
 var ARCHIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/estilos.css',
   'js/iconos.js', 'js/ingredientes.js', 'js/recetas-1.js', 'js/recetas-2.js', 'js/recetas-3.js',
