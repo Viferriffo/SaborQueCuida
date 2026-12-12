@@ -93,3 +93,115 @@ window.GUIA = {
     { n: 'USDA FoodData Central (composición de alimentos)', u: 'https://fdc.nal.usda.gov/' }
   ]
 };
+
+/*
+ * Semáforo personalizado. Parte de la lista general (pensada para etapas 3–5) y la ajusta
+ * según el perfil, en este orden: etapa, diálisis, potasio alto y diabetes (la regla más
+ * estricta queda al final). Criterios:
+ *  - Etapas 1–2 (KDOQI 2020 / NKF): potasio y fósforo normalmente no se restringen si los
+ *    exámenes son normales; por eso suben de columna, salvo que el potasio esté alto.
+ *  - Diálisis: la proteína sube a 1,0–1,2 g/kg; el huevo entero y el salmón pasan a preferir.
+ *  - Potasio alto: alimentos de la lista "alta en potasio" de la NKF bajan a evitar.
+ *  - Diabetes (ADA / KDIGO 2022): azúcares, jugos y harinas dulces se limitan.
+ * Cada regla: [condición, grupo, inicio del texto, columna destino (o null), motivo, nota, texto nuevo].
+ */
+(function () {
+  var G = window.GUIA;
+  function e12(p) { return p.etapa === 'e12' && !p.potasioAlto; }
+  function e12P(p) { return p.etapa === 'e12'; }
+  function dial(p) { return p.etapa === 'hd' || p.etapa === 'dp'; }
+  function kAlto(p) { return !!p.potasioAlto; }
+  function diab(p) { return !!p.diabetes; }
+  var K12 = 'Etapas 1–2', NK12 = 'El potasio no suele restringirse en esta etapa si tus exámenes son normales.';
+  var NP12 = 'El fósforo no suele restringirse en esta etapa si tus exámenes son normales.';
+
+  G.ajustes = [
+    // Etapas 1–2 con potasio normal
+    [e12, 'Verduras', 'Papa', 'si', K12, NK12, 'Papa (desmineralizar es opcional)'],
+    [e12, 'Verduras', 'Zanahoria', 'si', K12, NK12],
+    [e12, 'Verduras', 'Zapallo / calabaza', 'si', K12, NK12],
+    [e12, 'Verduras', 'Tomate', 'si', K12, NK12, 'Tomate'],
+    [e12, 'Verduras', 'Brócoli', 'si', K12, NK12],
+    [e12, 'Verduras', 'Champiñones', 'si', K12, NK12],
+    [e12, 'Verduras', 'Choclo', 'si', K12, NK12],
+    [e12, 'Verduras', 'Apio', 'si', K12, NK12],
+    [e12, 'Verduras', 'Espinaca y acelga', 'moderar', K12, NK12],
+    [e12, 'Verduras', 'Palta', 'moderar', K12, NK12],
+    [e12, 'Verduras', 'Betarraga', 'moderar', K12, NK12],
+    [e12, 'Verduras', 'Camote', 'moderar', K12, NK12],
+    [e12, 'Frutas', 'Durazno', 'si', K12, NK12],
+    [e12, 'Frutas', 'Mandarina', 'si', K12, NK12],
+    [e12, 'Frutas', 'Cerezas', 'si', K12, NK12],
+    [e12, 'Frutas', 'Mango', 'si', K12, NK12],
+    [e12, 'Frutas', 'Ciruela', 'si', K12, NK12],
+    [e12, 'Frutas', 'Plátano', 'moderar', K12, NK12],
+    [e12, 'Frutas', 'Kiwi', 'moderar', K12, NK12],
+    [e12, 'Frutas', 'Melón', 'moderar', K12, NK12],
+    [e12, 'Frutas', 'Naranja', 'moderar', K12, NK12],
+    [e12, 'Frutas', 'Damascos', 'moderar', K12, NK12],
+    [e12, 'Frutas', 'Coco', 'moderar', K12, NK12],
+    [e12, 'Proteínas', 'Legumbres', 'si', K12, 'Buena proteína vegetal; potasio y fósforo no suelen restringirse en esta etapa.', 'Legumbres (lentejas, porotos, garbanzos)'],
+    [e12, 'Lácteos', 'Leche', 'si', K12, NP12, 'Leche'],
+    [e12, 'Lácteos', 'Yogur', 'si', K12, NP12, 'Yogur natural'],
+    // Etapas 1–2 (fósforo), aunque el potasio esté alto
+    [e12P, 'Proteínas', 'Huevo entero', 'si', K12, NP12, 'Huevo entero'],
+    [e12P, 'Lácteos', 'Quesillo', 'si', K12, NP12],
+    [e12P, 'Cereales y panes', 'Avena', 'si', K12, NP12 + ' Aporta fibra.', 'Avena'],
+    [e12P, 'Cereales y panes', 'Pan integral', 'si', K12, NP12 + ' Aporta fibra.'],
+    [e12P, 'Cereales y panes', 'Arroz integral', 'si', K12, NP12 + ' Aporta fibra.'],
+    // Diálisis: más proteína
+    [dial, 'Proteínas', 'Huevo entero', 'si', 'Diálisis', 'En diálisis necesitas más proteína; tu quelante ayuda con el fósforo.', 'Huevo entero'],
+    [dial, 'Proteínas', 'Salmón', 'si', 'Diálisis', 'En diálisis necesitas más proteína.'],
+    [dial, 'Bebidas', '+Sopas, jaleas, helados y hielo', 'moderar', 'Diálisis', 'También cuentan como líquido: anótalos en el registro.'],
+    // Potasio alto
+    [kAlto, 'Verduras', 'Zapallo / calabaza', 'evitar', 'Potasio alto', 'Muy alto en potasio.'],
+    [kAlto, 'Verduras', 'Tomate', 'evitar', 'Potasio alto', 'Alto en potasio, incluso fresco.', 'Tomate fresco'],
+    [kAlto, 'Verduras', 'Papa', 'moderar', 'Potasio alto', 'Solo desmineralizada (remojo y doble cocción) y en porción pequeña.'],
+    [kAlto, 'Frutas', 'Mango', 'evitar', 'Potasio alto', 'Alto en potasio.'],
+    [kAlto, 'Proteínas', 'Legumbres', 'evitar', 'Potasio alto', 'Muy altas en potasio: solo si tu equipo lo indica.', 'Legumbres (lentejas, porotos, garbanzos)'],
+    [kAlto, 'Bebidas', 'Té y café', 'si', 'Potasio alto', 'El café tiene potasio: máximo 1 taza al día.', 'Té en cantidades moderadas'],
+    [kAlto, 'Bebidas', 'Café (1–2 tazas', 'moderar', 'Potasio alto', null, 'Café (máximo 1 taza: tiene potasio)'],
+    // Diabetes
+    [diab, 'Condimentos', 'Azúcar y miel', 'evitar', 'Diabetes', 'Solo en cantidad mínima y si tu equipo lo permite.', 'Azúcar, miel y mermeladas con azúcar'],
+    [diab, 'Condimentos', '+Endulzantes sin calorías (sucralosa, stevia), en poca cantidad', 'si', 'Diabetes', null],
+    [diab, 'Frutas', 'Fruta en conserva', 'moderar', 'Diabetes', 'Elige la conservada en jugo o agua, nunca en almíbar.', 'Fruta en conserva en jugo o agua, escurrida'],
+    [diab, 'Bebidas', 'Jugos naturales', 'evitar', 'Diabetes', 'Suben rápido el azúcar: mejor la fruta entera.', 'Jugos de fruta (incluso naturales)'],
+    [diab, 'Bebidas', 'Limonada casera', 'si', 'Diabetes', null, 'Limonada casera sin azúcar o con endulzante'],
+    [diab, 'Cereales y panes', 'Pan sin sal', 'si', 'Diabetes', 'En porción medida: sube el azúcar.'],
+    [diab, 'Cereales y panes', 'Arroz blanco', 'si', 'Diabetes', 'En porción medida: sube el azúcar.'],
+    [diab, 'Cereales y panes', 'Fideos', 'si', 'Diabetes', 'En porción medida: sube el azúcar.'],
+    [diab, 'Cereales y panes', 'Maicena', 'moderar', 'Diabetes', 'Sube rápido el azúcar.'],
+    [diab, 'Cereales y panes', 'Galletas caseras', 'moderar', 'Diabetes', 'Suelen llevar azúcar.']
+  ];
+
+  var COLS = ['si', 'moderar', 'evitar'];
+  // Devuelve los grupos con ítems {t, motivos[], notas[], movido} ajustados al perfil.
+  G.semaforoPara = function (perfil) {
+    var grupos = G.semaforo.map(function (g) {
+      var o = { grupo: g.grupo };
+      COLS.forEach(function (c) { o[c] = g[c].map(function (t) { return { t: t, motivos: [], notas: [], movido: false }; }); });
+      return o;
+    });
+    var usados = {};
+    G.ajustes.forEach(function (r) {
+      if (!r[0](perfil)) return;
+      var g = grupos.filter(function (x) { return x.grupo === r[1]; })[0];
+      if (!g) return;
+      var item = null, desde = null, pos = -1;
+      if (r[2].charAt(0) === '+') {
+        item = { t: r[2].slice(1), motivos: [], notas: [], movido: true };
+      } else {
+        COLS.forEach(function (c) { g[c].forEach(function (it, i) { if (!item && it.t.indexOf(r[2]) === 0) { item = it; desde = c; pos = i; g[c].splice(i, 1); } }); });
+        if (!item) return;
+        if (r[3] && r[3] !== desde) item.movido = true;
+      }
+      if (r[6]) item.t = r[6];
+      if (item.motivos.indexOf(r[4]) < 0) item.motivos.push(r[4]);
+      if (r[5]) item.notas.push(r[5]);
+      var dest = r[3] || desde;
+      if (dest === desde && pos >= 0) g[dest].splice(pos, 0, item); else g[dest].push(item);
+      usados[r[4]] = true;
+    });
+    return { grupos: grupos, motivos: Object.keys(usados) };
+  };
+})();

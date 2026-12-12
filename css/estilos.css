@@ -330,6 +330,9 @@ body.sin-scroll { overflow: hidden; }
 .sema-col.si h4 { color: var(--verde); }
 .sema-col.mod h4 { color: var(--amarillo); }
 .sema-col.no h4 { color: var(--rojo); }
+.sema-col li small { display: block; color: var(--suave); font-size: .8rem; line-height: 1.35; margin-top: 1px; }
+.sema-tag { display: inline-block; font-size: .68rem; font-weight: 600; letter-spacing: .02em; padding: 1px 7px; border-radius: 4px; background: var(--pri-cla); color: var(--pri); vertical-align: 1px; white-space: nowrap; }
+.sema-n { font-family: var(--sans); font-size: .74rem; font-weight: 600; color: var(--pri); background: var(--pri-cla); padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
 .tec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .tec h3 { font-family: var(--serif); font-size: 1.2rem; }
 .tec ol, .tec ul { padding-left: 20px; margin: 0; }

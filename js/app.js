@@ -628,12 +628,22 @@
       '<div class="metas">' + metasHtml(m, e) + '</div>' + (e.liquidos ? '<p style="margin-top:12px"><b>Líquidos:</b> ' + esc(e.liquidos) + '</p>' : '') +
       '<p class="sub" style="font-size:.84rem;margin-top:10px">Potasio y fósforo son valores de referencia habituales: la guía KDOQI 2020 indica ajustarlos según tus exámenes. Puedes cambiarlos en <a href="#perfil">Perfil</a>.</p></div>';
     html += '<div class="guia-sec"><h2>Mucho cuidado con esto</h2>' + G.alertas.map(function (a) { return '<div class="alerta"><b>' + esc(a.t) + ':</b> ' + esc(a.d) + '</div>'; }).join('') + '</div>';
-    html += '<div class="guia-sec"><h2>Semáforo de alimentos</h2><p class="sub">Toca cada grupo para verlo. Es una guía general: si tus exámenes de potasio o fósforo están normales, tu equipo puede permitirte más alimentos de la columna central.</p><div class="sema-grid">' +
-      G.semaforo.map(function (g, i) {
-        return '<details class="sema-g"' + (i === 0 ? ' open' : '') + '><summary>' + esc(g.grupo) + '</summary><div class="sema-cols">' +
-          '<div class="sema-col si"><h4><span class="punto verde"></span>Preferir</h4><ul>' + g.si.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-          '<div class="sema-col mod"><h4><span class="punto amarillo"></span>Con moderación</h4><ul>' + g.moderar.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-          '<div class="sema-col no"><h4><span class="punto rojo"></span>Evitar</h4><ul>' + g.evitar.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div></details>';
+    var S = G.semaforoPara(est.perfil), p = est.perfil;
+    var perfilTxt = [e.corto].concat(p.potasioAlto ? ['potasio alto'] : [], p.diabetes ? ['diabetes'] : []).join(' · ');
+    function colSema(cls, punto, titulo, items) {
+      return '<div class="sema-col ' + cls + '"><h4><span class="punto ' + punto + '"></span>' + titulo + '</h4><ul>' + items.map(function (x) {
+        return '<li' + (x.motivos.length ? ' class="ajustado"' : '') + '>' + esc(x.t) +
+          (x.motivos.length ? ' <span class="sema-tag">' + esc(x.motivos.join(' · ')) + '</span>' : '') +
+          (x.notas.length ? '<small>' + esc(x.notas.join(' ')) + '</small>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+    }
+    html += '<div class="guia-sec"><h2>Semáforo de alimentos</h2><p class="sub">Ajustado a tu perfil: <b>' + esc(perfilTxt) + '</b> (<a href="#perfil">cambiar</a>). ' +
+      (S.motivos.length ? 'Los alimentos con etiqueta cambiaron de columna o tienen un aviso por tu perfil.' : 'Para tu perfil se usa la lista general.') +
+      ' Toca cada grupo para verlo. Tus exámenes y tu equipo de salud tienen la última palabra.</p><div class="sema-grid">' +
+      S.grupos.map(function (g, i) {
+        var n = g.si.concat(g.moderar, g.evitar).filter(function (x) { return x.motivos.length; }).length;
+        return '<details class="sema-g"' + (i === 0 ? ' open' : '') + '><summary><span>' + esc(g.grupo) + (n ? ' <span class="sema-n">' + n + ' ' + (n === 1 ? 'ajuste' : 'ajustes') + '</span>' : '') + '</span></summary><div class="sema-cols">' +
+          colSema('si', 'verde', 'Preferir', g.si) + colSema('mod', 'amarillo', 'Con moderación', g.moderar) + colSema('no', 'rojo', 'Evitar', g.evitar) + '</div></details>';
       }).join('') + '</div></div>';
     html += '<div class="guia-sec"><h2>Técnicas y trucos</h2><div class="tec-grid">' + G.tecnicas.map(function (t) {
       return '<div class="tarjeta tec"><h3>' + esc(t.titulo) + '</h3>' +
