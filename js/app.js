@@ -629,7 +629,7 @@
       '<p class="sub" style="font-size:.84rem;margin-top:10px">Potasio y fósforo son valores de referencia habituales: la guía KDOQI 2020 indica ajustarlos según tus exámenes. Puedes cambiarlos en <a href="#perfil">Perfil</a>.</p></div>';
     html += '<div class="guia-sec"><h2>Mucho cuidado con esto</h2>' + G.alertas.map(function (a) { return '<div class="alerta"><b>' + esc(a.t) + ':</b> ' + esc(a.d) + '</div>'; }).join('') + '</div>';
     var S = G.semaforoPara(est.perfil), p = est.perfil;
-    var perfilTxt = [e.corto].concat(p.potasioAlto ? ['potasio alto'] : [], p.diabetes ? ['diabetes'] : []).join(' · ');
+    var perfilTxt = [e.corto].concat(p.potasioAlto ? ['potasio alto'] : [], p.diabetes ? ['diabetes'] : [], S.ctx.mK != null ? ['meta de potasio ' + num(S.ctx.mK) + ' mg'] : [], S.ctx.mP != null ? ['meta de fósforo ' + num(S.ctx.mP) + ' mg'] : []).join(' · ');
     function colSema(cls, punto, titulo, items) {
       return '<div class="sema-col ' + cls + '"><h4><span class="punto ' + punto + '"></span>' + titulo + '</h4><ul>' + items.map(function (x) {
         return '<li' + (x.motivos.length ? ' class="ajustado"' : '') + '>' + esc(x.t) +
